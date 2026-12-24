@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>閲覧テスト</title>
+<style>
+body { font: 1rem/1.8 system-ui,sans-serif; background:#f1f6fa; color:#142b43; margin:0 }
+main { margin:12vh auto; max-width:28rem; padding:2rem }
+small { color:#09675e; font-weight:700; letter-spacing:.12em }
+h1 { margin:.25rem 0 }
+button { font:inherit; background:#095c56; color:white; border:0; border-radius:.6rem; padding:.8rem 1.4rem; cursor:pointer }
+button:disabled { background:#536679; cursor:default }
+</style>
+<main>
+  <small>MARKETO SANDBOX</small>
+  <h1>閲覧テスト</h1>
+  <p>試験担当者だけが使用してください。ボタンを押すと、このブラウザーに Cookie を保存し、ページの閲覧情報を Adobe Marketo のテスト環境に送信します。</p>
+  <button>同意して閲覧を記録する</button>
+  <p role="status">計測は始まっていません。</p>
+</main>
+<script>
+const button = document.querySelector('button');
+const statusText = document.querySelector('[role=status]');
+button.addEventListener('click', () => {
+  button.disabled = true;
+  statusText.textContent = '読み込み中…';
+  const script = document.createElement('script');
+  script.src = 'https://munchkin.marketo.net/munchkin.js';
+  script.onerror = () => {
+    statusText.textContent = '読み込めませんでした。通信やブラウザーの設定を確認してください。';
+    button.disabled = false;
+  };
+  script.onload = () => {
+    try {
+      // github.io は公開サフィックスなので、このホストに Cookie を設定する。
+      Munchkin.init('375-HYD-315', {domainLevel: 3, cookieLifeDays: 1});
+      statusText.textContent = '計測を開始しました。受信結果は Marketo の活動履歴で確認してください。';
+    } catch {
+      script.onerror();
+    }
+  };
+  document.head.appendChild(script);
+});
+</script>
+</html>
